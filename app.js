@@ -1,24 +1,4 @@
 /* Перевал: витрина проката. Даты общие для всего сайта, машины собираются в заявку, заявка уходит в WhatsApp. */
-const $ = (i) => document.getElementById(i), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const nf = (n) => n.toLocaleString('ru-RU').replace(/\s/g, '\u00a0'), rub = (n) => nf(n) + '\u00a0₽';
-const plural = (n, a, b, c) => n + '\u00a0' + (n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? b : c);
-const sut = (n) => plural(n, 'сутки', 'суток', 'суток'), mash = (n) => plural(n, 'машина', 'машины', 'машин'), mest = (n) => plural(n, 'место', 'места', 'мест');
-/* даты: строки ГГГГ-ММ-ДД */
-const at = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); };
-const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-const plus = (s, n) => { const d = at(s); d.setDate(d.getDate() + n); return iso(d); };
-const NOW = iso(new Date());
-const nice = (s) => at(s).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
-const shrt = (s) => at(s).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }).replace('.', '');
-/* память телефона */
-const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('prv_' + k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('prv_' + k, JSON.stringify(v)); return true; } catch (e) { return false; } }, del(k) { try { localStorage.removeItem('prv_' + k); } catch (e) {} } };
-const fresh = () => { const d = JSON.parse(JSON.stringify(SEED)); d.cars.forEach((c) => { c.busy = c.busy.map(([a, b]) => [plus(NOW, a), plus(NOW, b)]); }); return d; };
-let D = store.get('site', null) || fresh();
-D.cars.forEach((c) => { c.busy = c.busy.filter((b) => b[1] >= NOW); });
-const car = (id) => D.cars.find((c) => c.id === id);
-const commit = () => { const ok = store.set('site', D); refresh(); return ok; };
-
 let from = plus(NOW, 1), to = plus(NOW, 4), cls = D.classes[0]?.id || 'all', q = '', favOnly = false, place = SHOP.places[0], cur = null;
 let cart = store.get('cart', []), extras = new Set();
 const fav = new Set(store.get('fav', []));
@@ -29,40 +9,8 @@ const wa = (t) => 'https://wa.me/' + SHOP.wa + '?text=' + encodeURIComponent(t);
 const go = (t) => window.open(wa(t), '_blank', 'noopener');
 const live = () => D.cars.filter((c) => !c.off);
 
-function toast(t) { const box = $$('dialog[open]').pop() || document.body, el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = t; $$('.toast').forEach((x) => x.remove()); box.append(el); setTimeout(() => el.remove(), 2600); }
-
-/* ---------- календарь: один и для клиента, и для владельца ---------- */
-function Cal(el, o) {
-  let a = o.from || null, b = o.to || null, pick = false, m = at(a || NOW); m = new Date(m.getFullYear(), m.getMonth(), 1, 12);
-  const first = new Date(at(NOW).getFullYear(), at(NOW).getMonth(), 1, 12);
-  const draw = () => {
-    const y = m.getFullYear(), mo = m.getMonth(), pad = (m.getDay() + 6) % 7, n = new Date(y, mo + 1, 0).getDate(); let h = '';
-    for (let i = 0; i < pad; i++) h += '<i></i>';
-    for (let i = 1; i <= n; i++) {
-      const d = iso(new Date(y, mo, i, 12)), bz = (o.busy ? o.busy() : []).some((p) => d >= p[0] && d <= p[1]), past = d < NOW;
-      const k = [d === a && 'a', d === b && 'b', a && b && d > a && d < b && 'in', bz && 'bz', d === NOW && 'now'].filter(Boolean).join(' ');
-      h += `<button type="button" class="${k}" data-d="${d}" ${past || (bz && !o.owner) ? 'disabled' : ''} aria-label="${nice(d)}${bz ? ', занята' : ''}">${i}</button>`;
-    }
-    el.innerHTML = `<div class="cal"><div class="cal-h"><button type="button" data-m="-1" aria-label="Прошлый месяц" ${m <= first ? 'disabled' : ''}>‹</button><b>${m.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' }).replace(' г.', '')}</b><button type="button" data-m="1" aria-label="Следующий месяц">›</button></div>
-    <div class="cal-w">${['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'].map((x) => `<span>${x}</span>`).join('')}</div><div class="cal-g">${h}</div></div>`;
-  };
-  el.onclick = (e) => {
-    const t = e.target.closest('button'); if (!t) return; e.stopPropagation();
-    if (t.dataset.m) { m = new Date(m.getFullYear(), m.getMonth() + +t.dataset.m, 1, 12); draw(); return; }
-    const d = t.dataset.d; if (!d) return;
-    if (!pick) { a = d; b = null; pick = true; }
-    else if (d < a || (d === a && !o.owner)) { a = d; }
-    else if (!o.owner && o.busy && o.busy().some((p) => a <= p[1] && d >= p[0])) { a = d; toast('Между этими днями машина занята'); }
-    else { b = d; pick = false; }
-    draw(); o.on && o.on(a, b);
-  };
-  draw();
-  return { reset() { a = b = null; pick = false; draw(); } };
-}
-
 /* ---------- верх: баннеры ---------- */
 let si = 0, timer;
-const pic = (c) => c.img ? `<img src="${esc(c.img)}" alt="${esc(c.name || '')}" loading="lazy">` : '<span class="noimg">Фото скоро</span>';
 function hero() {
   $('slides').innerHTML = D.banners.map((s, i) => {
     const c = car(s.car);
@@ -111,6 +59,9 @@ function dates() {
 const picked = () => cart.map(car).filter((c) => c && !c.off);
 const total = () => picked().reduce((s, c) => s + c.price * days(), 0);
 function toggle(id) { cart = cart.includes(id) ? cart.filter((x) => x !== id) : [...cart, id]; store.set('cart', cart); refresh(); }
+/* подсказки по шагам: 1 даты, 2 машина, 3 оформить */
+let tips = store.get('tips', true);
+function hints() { ['tip1', 'tip2', 'tip3'].forEach((t) => { $(t).hidden = !tips; }); }
 function bar() {
   const n = picked().length, t = total(); $('bar').hidden = !n; document.body.classList.toggle('hasbar', !!n);
   $('barN').textContent = `${mash(n)}, ${sut(days())}`; $('barS').textContent = t ? rub(t) : 'По запросу';
@@ -119,14 +70,14 @@ function bar() {
 function order() {
   const L = picked(), bad = L.some(clash), nm = $('nm')?.value || '', ad = $('ad')?.value || '', nt = $('nt')?.value || '';
   $('order').innerHTML = `<button class="x" data-x aria-label="Закрыть">✕</button><div class="sh"><h2>Заявка</h2>${!L.length ? '<p class="none">Пока пусто. Нажмите «Выбрать» у машины.</p><button class="btn send" data-x>К машинам</button>' : `
-  <ul class="olist">${L.map((c) => { const b = clash(c); return `<li><div class="th">${pic(c)}</div><div><b>${esc(c.name)}</b><span class="${b ? 'bad' : ''}">${b ? `Занята по ${nice(b[1])}` : c.price ? `${rub(c.price)} × ${sut(days())}` : 'Цена от маршрута'}</span></div><button class="del" data-cart="${c.id}" aria-label="Убрать ${esc(c.name)}">✕</button></li>`; }).join('')}</ul>
+  ${tips ? '<p class="tip"><i>3</i><span>Проверьте даты, выберите, где забрать, и нажмите жёлтую кнопку внизу</span></p>' : ''}<ul class="olist">${L.map((c) => { const b = clash(c); return `<li><div class="th">${pic(c)}</div><div><b>${esc(c.name)}</b><span class="${b ? 'bad' : ''}">${b ? `Занята по ${nice(b[1])}` : c.price ? `${rub(c.price)} × ${sut(days())}` : 'Цена от маршрута'}</span></div><button class="del" data-cart="${c.id}" aria-label="Убрать ${esc(c.name)}">✕</button></li>`; }).join('')}</ul>
   <button class="f wide" data-dates><small>Даты</small><b>${nice(from)} – ${nice(to)}, ${sut(days())}</b></button>
   <p class="lab">Где забрать</p><div class="opts">${SHOP.places.map((s) => `<button data-p="${esc(s)}" class="${s === place ? 'on' : ''}" aria-pressed="${s === place}">${esc(s)}</button>`).join('')}</div>
   ${place === SHOP.places[2] ? '<label class="f mt"><small>Адрес</small><input id="ad" autocomplete="street-address" placeholder="Улица, дом"></label>' : ''}
   <p class="lab">Добавить</p><div class="opts">${SHOP.extras.map((s) => `<button data-e="${esc(s)}" class="${extras.has(s) ? 'on' : ''}" aria-pressed="${extras.has(s)}">${esc(s)}</button>`).join('')}</div>
   <label class="f mt"><small>Ваше имя</small><input id="nm" autocomplete="given-name"></label><label class="f mt"><small>Пожелания</small><input id="nt" placeholder="Например: прилетаю в 14:30"></label>
   <div class="bill"><span>Итого за ${sut(days())}</span><b>${total() ? rub(total()) : 'По запросу'}</b></div>
-  <button class="btn send" id="send" ${bad ? 'disabled' : ''}>${bad ? 'Уберите занятую машину или смените даты' : 'Отправить в WhatsApp'}</button><p class="hint">Откроется WhatsApp с готовым текстом.</p>`}</div>`;
+  <button class="btn send" id="send" ${bad ? 'disabled' : ''}>${bad ? 'Уберите занятую машину или смените даты' : 'Отправить в WhatsApp'}</button><p class="hint">Откроется WhatsApp, текст уже написан. Останется нажать «Отправить».</p>`}</div>`;
   if (L.length) { $('nm').value = nm; $('nt').value = nt; if ($('ad')) $('ad').value = ad; }
 }
 function send() {
@@ -138,7 +89,7 @@ function send() {
 function view() {
   const c = car(cur); if (!c) return; const b = clash(c);
   $('car').innerHTML = `<button class="x" data-x aria-label="Закрыть">✕</button><div class="sh"><div class="ph big">${pic(c)}</div><h2>${esc(c.name)}</h2><p class="sp">${esc(c.gear)}, ${mest(c.seats)}${c.desc ? '. ' + esc(c.desc) : ''}</p>
-  <p class="lab">Когда нужна</p><div id="ccal"></div><p class="legend">${c.busy.length ? '<i></i>Зачёркнутые дни заняты' : 'Все дни свободны'}</p>
+  <p class="lab">Когда нужна</p>${tips ? '<p class="tip"><i>1</i><span>Нажмите день, когда заберёте машину, потом день, когда вернёте</span></p>' : ''}<div id="ccal"></div><p class="legend">${c.busy.length ? '<i></i>Зачёркнутые дни заняты' : 'Все дни свободны'}</p>
   <div class="bill"><span id="cinf">${b ? `Занята по ${nice(b[1])}. Выберите другие дни` : `${nice(from)} – ${nice(to)}, ${sut(days())}`}</span><b>${c.price ? rub(c.price * days()) : 'По запросу'}</b></div>
   <button class="btn send${cart.includes(c.id) && !b ? ' on' : ''}" ${b ? 'disabled' : ''} data-take="${c.id}">${b ? 'В эти дни занята' : cart.includes(c.id) ? 'Перейти к заявке' : 'Добавить в заявку'}</button></div>`;
   Cal($('ccal'), { from: b ? null : from, to: b ? null : to, busy: () => c.busy, on: (x, y) => { if (y) { from = x; to = y; const s = $('car').scrollTop; refresh(); $('car').scrollTop = s; } else $('cinf').textContent = `С ${nice(x)}. Теперь день возврата`; } });
@@ -160,7 +111,7 @@ function finder(only) {
 /* ---------- общее ---------- */
 function refresh(anim) {
   if (cls !== 'all' && !live().some((c) => c.cls === cls)) cls = 'all';
-  dates(); chips(); grid(anim); bar(); finder(); if ($('order').open) order(); if ($('car').open) view();
+  hints(); dates(); chips(); grid(anim); bar(); finder(); if ($('order').open) order(); if ($('car').open) view();
 }
 document.addEventListener('click', (e) => {
   const t = e.target.closest('button,a'); if (!t) { if (e.target.tagName === 'DIALOG') e.target.close(); return; }
@@ -168,6 +119,8 @@ document.addEventListener('click', (e) => {
   if ('x' in d) t.closest('dialog').close();
   else if (d.k) { cls = d.k; favOnly = false; q = $('q').value = ''; tab('top'); refresh(true); }
   else if (d.i) slide(+d.i);
+  else if ('tipx' in d) { tips = false; store.set('tips', false); hints(); toast('Подсказки вернутся по кнопке «?» вверху'); }
+  else if (t.id === 'help') { tips = true; store.set('tips', true); hints(); show($('how')); }
   else if (d.cart) toggle(d.cart);
   else if (d.take) { if (!cart.includes(d.take)) toggle(d.take); $('car').close(); order(); show($('order')); }
   else if (d.fav) { fav.has(d.fav) ? fav.delete(d.fav) : fav.add(d.fav); store.set('fav', [...fav]); grid(); finder(); }
@@ -196,6 +149,10 @@ $$('[data-name]').forEach((n) => { n.textContent = SHOP.name; }); $('where').tex
 $$('[data-wa]').forEach((a) => { a.href = wa('Ассаламу алейкум! Хочу взять машину в прокат.'); });
 if (SHOP.phone) { $('tel').hidden = false; $('tel').href = 'tel:' + SHOP.phone.replace(/[^+\d]/g, ''); $('cinfo').textContent = SHOP.phone; }
 hero(); refresh();
+/* владелец поправил что-то в кабинете: подхватываем без перезагрузки */
+function sync() { const n = store.get('site', null); D = n || fresh(); D.cars.forEach((c) => { c.busy = c.busy.filter((b) => b[1] >= NOW); }); hero(); refresh(); }
+addEventListener('storage', (e) => { if (e.key === 'prv_site') sync(); });
+addEventListener('pageshow', (e) => { if (e.persisted) sync(); });
 
 /* установка на телефон */
 (() => {
