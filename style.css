@@ -1,0 +1,84 @@
+@font-face{font-family:Manrope;src:url(fonts/manrope-cyrillic-wght-normal.woff2);font-weight:200 800;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap}
+@font-face{font-family:Manrope;src:url(fonts/manrope-latin-wght-normal.woff2);font-weight:200 800;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+20BD,U+2190-2193;font-display:swap}
+@font-face{font-family:Sign;src:url(fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2);font-weight:1 1000;unicode-range:U+0301,U+0400-045F,U+2116;font-display:swap}
+@font-face{font-family:Sign;src:url(fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2);font-weight:1 1000;unicode-range:U+0000-00FF,U+2000-206F,U+20BD;font-display:swap}
+:root{--road:#24282c;--road2:#30353a;--mark:#ffc917;--bg:#e6e9ea;--card:#fff;--ink:#181b1e;--mut:#5d666e;--line:#d3d8db;--e:cubic-bezier(.22,.7,.2,1)}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font:500 15px/1.45 Manrope,system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+a{color:inherit}:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.wrap{max-width:1100px;margin:auto;padding:0 16px}
+/* дорога */
+.road{background:var(--road);color:#fff;position:relative;overflow:hidden;padding-bottom:118px}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo svg{width:44px;height:44px}.logo b{display:block;font:800 25px/1 Sign;letter-spacing:.3px}.logo span{font-size:13px;color:#b9c0c6}
+.rnd{width:46px;height:46px;border-radius:50%;background:var(--road2);display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+h1{font:800 clamp(52px,15.5vw,108px)/.9 Sign;letter-spacing:-.3px;margin:22px 0 12px;max-width:9.5em}
+.lead{color:#c5cbd0;max-width:32em;font-size:16px}
+.lane{position:absolute;left:0;right:0;bottom:62px;height:7px;background:repeating-linear-gradient(90deg,#fff 0 54px,transparent 54px 96px);opacity:.9;animation:drive 1.5s linear infinite}
+@keyframes drive{to{background-position:-96px 0}}
+.herocar{position:absolute;right:max(-60px,calc(50vw - 560px));bottom:46px;width:min(56vw,520px);display:none}
+/* даты */
+.dates{margin-top:-86px;position:relative;z-index:5;background:var(--card);border-radius:26px;padding:16px;box-shadow:0 18px 40px rgba(20,25,30,.18)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f{display:block;background:#f0f2f3;border-radius:16px;padding:9px 13px 8px;min-width:0}
+.f small{display:block;color:var(--mut);font-size:13px}
+.f input{width:100%;border:0;background:none;font-weight:700;font-size:16px;padding:0;min-height:28px;min-width:0;outline:0;-webkit-appearance:none;appearance:none}
+.f:focus-within{box-shadow:0 0 0 3px var(--mark)}
+.sum{display:flex;justify-content:space-between;align-items:baseline;margin:12px 4px 0;font-weight:700}.sum span{color:var(--mut);font-weight:500}
+/* классы */
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:20px 16px 14px;margin:0 -16px;position:sticky;top:0;z-index:4;background:linear-gradient(var(--bg) 82%,transparent)}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:0 17px;min-height:44px;border-radius:22px;background:var(--card);font-weight:700;transition:transform .15s,background .2s}
+.chip.on{background:var(--ink);color:#fff}.chip:active,.btn:active{transform:scale(.96)}
+/* машины */
+.grid{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.grid.sw{animation:sw .32s var(--e)}@keyframes sw{from{opacity:0;transform:translateY(8px)}}
+.car{background:var(--card);border-radius:26px;padding:10px 10px 14px;display:flex;flex-direction:column;transition:transform .25s var(--e),box-shadow .25s}
+.ph{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:4/3;background:linear-gradient(#dde2e5 0 71%,#c3c9cd 71%)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}.ph svg{position:absolute;left:7%;width:86%;bottom:12%}
+.tag{position:absolute;left:10px;top:10px;background:var(--mark);font-weight:800;font-size:13px;padding:5px 12px;border-radius:14px}
+.tag.b{background:var(--ink);color:#fff}
+.in{padding:13px 6px 0;display:flex;flex-direction:column;flex:1}
+.in h3{font-size:20px;font-weight:800;letter-spacing:-.3px}.sp{color:var(--mut);margin:2px 0 12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto}
+/* цена — номерной знак */
+.plate{display:inline-flex;border:2.5px solid var(--ink);border-radius:9px;background:#fff;height:46px;align-items:stretch;overflow:hidden;white-space:nowrap}
+.plate b{font:750 33px/42px Sign;padding:0 11px;letter-spacing:.5px}
+.plate i{font:700 14px/1.05 Sign;font-style:normal;border-left:2.5px solid var(--ink);padding:0 9px;display:grid;place-items:center;text-align:center}
+.tot{font-size:14px;color:var(--mut);margin:10px 0 0}.tot b{color:var(--ink)}
+.btn{min-height:46px;border-radius:23px;padding:0 20px;background:var(--mark);font-weight:800;transition:transform .15s;box-shadow:inset 0 1px 0 rgba(255,255,255,.5);display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn.g{background:#e9eced;box-shadow:none}
+.car.busy .ph>*:not(.tag){filter:grayscale(1);opacity:.45}
+/* блоки */
+h2{font:800 42px/1 Sign;margin:46px 0 16px}
+.terms{display:grid;gap:10px;grid-template-columns:1fr}.terms div{background:var(--card);border-radius:20px;padding:16px 18px}
+.terms b{display:block;font-size:17px}.terms span{color:var(--mut)}
+footer{margin-top:50px;background:var(--road);color:#c5cbd0;padding:26px 0 40px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center}
+footer button,footer a{font-weight:700;color:#fff;min-height:44px;display:inline-flex;align-items:center}
+/* шторка */
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:94dvh;border-radius:30px 30px 0 0;background:var(--card);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
+dialog[open]{animation:up .34s var(--e)}@keyframes up{from{transform:translateY(60px);opacity:0}}
+dialog::backdrop{background:rgba(18,21,24,.62)}
+.sh{padding:12px 16px calc(20px + env(safe-area-inset-bottom))}.sh h2{margin:16px 0 2px;font-size:38px}
+.x{position:absolute;right:22px;top:22px;z-index:2;width:44px;height:44px;border-radius:50%;background:#fff;font-size:22px;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.lab{font-weight:800;margin:18px 0 8px}.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{min-height:44px;padding:0 15px;border-radius:22px;background:#f0f2f3;font-weight:700}.opts .on{background:var(--ink);color:#fff}
+.bill{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:20px 0 14px}.bill b{font:800 40px/1 Sign;white-space:nowrap}.bill span{color:var(--mut)}
+.send{width:100%;min-height:56px;font-size:17px;border-radius:28px}.send:disabled{background:#e3e6e8;color:#6c757c;cursor:default;box-shadow:none}
+.hint{color:var(--mut);font-size:14px;text-align:center;margin-top:10px}
+.own{border-top:1px solid var(--line);padding:14px 0}.own p{font-weight:800;margin-bottom:8px}
+.own div{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.tg{min-height:50px;border-radius:16px;padding:0 16px;font-weight:800;background:#d9f0df;color:#14532a;min-width:122px}.tg.off{background:#f6dcd8;color:#7c1f14}
+@media(max-width:679px){.wrap{padding:0 12px}.chips{padding:18px 12px 12px;margin:0 -12px}
+.car{border-radius:22px;padding:6px 6px 10px}.car .ph{border-radius:17px;aspect-ratio:1/1}.car .tag{left:7px;top:7px;font-size:12px;padding:4px 10px}
+.in{padding:10px 5px 0}.in h3{font-size:16px;line-height:1.2}.in .sp{font-size:13px;margin:2px 0 9px}
+.row{flex-direction:column;align-items:stretch;gap:8px}.plate{align-self:flex-start;height:38px;border-width:2px}.plate b{font-size:27px;line-height:35px;padding:0 9px}.plate i{font-size:12px;border-width:0 0 0 2px;padding:0 7px}
+.tot{font-size:13px;margin:8px 0 0}.car .btn{min-height:44px;padding:0 8px}}
+@media(min-width:680px){.grid{gap:14px}.terms{grid-template-columns:1fr 1fr}.wrap{padding:0 24px}.sum{margin-top:14px}}
+@media(min-width:1000px){h1{max-width:5.2em}.lead{max-width:25em}.grid{grid-template-columns:repeat(3,1fr)}.terms{grid-template-columns:repeat(4,1fr)}.herocar{display:block}.road{padding-bottom:150px}.lane{bottom:84px}.herocar{bottom:70px}
+.dates{display:flex;gap:26px;align-items:center;margin-top:-52px}.two{flex:1}.sum{margin:0;gap:14px}dialog{margin:auto;border-radius:30px}}
+@media(hover:hover){.car:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(20,25,30,.13)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
