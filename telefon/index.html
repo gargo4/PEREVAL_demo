@@ -27,7 +27,7 @@ h1{font-size:34px;line-height:1.05;margin:0 0 8px;letter-spacing:-.02em}
 <h1>Телефон для съёмки</h1>
 <p>Выбери дубль, положи телефон в кадр. Сообщения придут сами.</p>
 <b>Через сколько начать</b>
-<div class="d" id="delay"><button data-s="3">3 сек</button><button data-s="7">7 сек</button><button data-s="15">15 сек</button><button data-s="20" aria-pressed="true">20 сек</button></div>
+<div class="d" id="delay"><button data-s="3">3 сек</button><button data-s="7">7 сек</button><button data-s="12" aria-pressed="true">12 сек</button><button data-s="20">20 сек</button></div>
 <button class="t all" data-k="5"><b>Всё подряд</b><span>Одно нажатие: первое сообщение, ещё три, лавина, потом палец и торт</span></button>
 <b class="or">Или по кускам</b>
 <button class="t" data-k="1"><b>1. Первое сообщение</b><span>«Сколько стоит этот торт?»</span></button>
@@ -75,7 +75,7 @@ const $=q=>document.querySelector(q),IC='<svg viewBox="0 0 24 24" fill="#fff"><p
 document.querySelector('#order .i').innerHTML=IC;
 const M=[['Анна','Сколько стоит этот торт?'],['Марина','А какие начинки есть?'],['Ольга','А вес какой?'],['Лейла','На субботу успеете?'],
 ['Анна','Ау, вы тут?'],['Диана','Это что за торт на фото?'],['Марина','А сколько стоит?'],['Светлана','Можно на 26 число?'],['Камилла','А медовик делаете?'],['Ольга','А если 3 кг?'],['Ирина','Цену подскажите'],['Лейла','Так успеете или нет?'],['Анна','Сколько стоит??'],['Наталья','А доставка есть?'],['Диана','А без орехов можно?'],['Марина','Фото начинок скиньте'],['Света','Сколько стоит?'],['Ирина','Здравствуйте'],['Камилла','А подешевле есть?'],['Анна','???']];
-let wait=20,T=[],take=0,ready=false,ac,buf={},wl;
+let wait=12,T=[],take=0,ready=false,ac,buf={},wl;
 const after=(f,ms)=>T.push(setTimeout(f,ms));
 const play=(n,r=1)=>{if(!ac||!buf[n])return;const s=ac.createBufferSource();s.buffer=buf[n];s.playbackRate.value=r;s.connect(ac.destination);s.start()};
 async function audio(){try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();for(const n of['msg','ok'])if(!buf[n])fetch(n+'.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b,d=>buf[n]=d)).catch(()=>{})}catch(e){}
