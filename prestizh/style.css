@@ -116,7 +116,7 @@ body{font-size:14.5px}
 .band{position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--mark);clip-path:polygon(85% 0,121% 0,75% 100%,39% 100%)}
 .band.thin{clip-path:polygon(125% 0,127.500% 0,81.500% 100%,79% 100%)}
 .hero{z-index:2}.slide{min-height:404px;align-items:flex-start}
-.slide.cut>img{width:auto;height:auto;max-width:104%;max-height:204px;top:auto;bottom:26px;right:-3%;-webkit-mask:none;mask:none;object-fit:contain;filter:drop-shadow(0 16px 9px rgba(30,30,35,.3));transition:transform .8s var(--e),opacity .35s}
+.slide.cut>img{width:auto;height:auto;max-width:96%;max-height:204px;top:auto;bottom:26px;right:6px;-webkit-mask:none;mask:none;object-fit:contain;filter:drop-shadow(0 16px 9px rgba(30,30,35,.3));transition:transform .8s var(--e),opacity .35s}
 .slide[inert].cut>img{transform:translateX(34%);opacity:0}
 .tx{width:auto;max-width:74%;padding-top:14px;z-index:3}
 .tx h1,.tx h2{font:800 clamp(29px,8.300vw,60px)/1.04 Montserrat;letter-spacing:-1.200px;color:var(--mark);text-shadow:none}.tx h1::before,.tx h2::before{content:none}
