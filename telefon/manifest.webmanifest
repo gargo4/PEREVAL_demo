@@ -1,0 +1,1 @@
+{"name":"Телефон для съёмки","short_name":"Съёмка","start_url":"./","display":"fullscreen","display_override":["fullscreen","standalone"],"orientation":"portrait","background_color":"#1d0a05","theme_color":"#1d0a05","icons":[{"src":"icon.png","sizes":"180x180","type":"image/png"}]}
