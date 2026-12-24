@@ -88,7 +88,7 @@ function start(k){take=k;ready=false;audio();clock();T.forEach(clearTimeout);T=[
  if(k==1)after(()=>add(0),w);
  if(k==2){add(0,1);[1,2,3].forEach((i,n)=>after(()=>add(i),w+n*1300))}
  if(k==3){[0,1,2,3].forEach(i=>add(i,1));let t=w;for(let i=4;i<20;i++){after(()=>{add(i);if(i==9)$('#lock').classList.add('shake')},t);t+=Math.max(230,950-(i-4)*75)}after(()=>$('#lock').classList.remove('shake'),t+200)}
- if(k==5){after(()=>add(0),w);[1,2,3].forEach((i,n)=>after(()=>add(i),w+5000+n*1300));let t=w+14000;for(let i=4;i<20;i++){after(()=>{add(i);if(i==9)$('#lock').classList.add('shake');if(i==11)ready=true},t);t+=Math.max(230,950-(i-4)*75)}after(()=>$('#lock').classList.remove('shake'),t+200)}
+ if(k==5){after(()=>add(0),w);[1,2,3].forEach((i,n)=>after(()=>add(i),w+3000+n*1300));let t=w+12000;for(let i=4;i<20;i++){after(()=>{add(i);if(i==9)$('#lock').classList.add('shake');if(i==11)ready=true},t);t+=Math.max(230,950-(i-4)*75)}after(()=>$('#lock').classList.remove('shake'),t+200)}
  if(k==4){for(let i=8;i<20;i++)add(i,1);ready=true}
 }
 function menu(){T.forEach(clearTimeout);T=[];ready=false;$('#lock').hidden=$('#cake').hidden=true;$('#menu').hidden=false;$('#v').pause();try{wl&&wl.release()}catch(e){}}
